@@ -1,0 +1,30 @@
+{
+  "name": "plot-twist",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "test": "vitest run",
+    "preview": "vite preview",
+    "benchmark": "tsx scripts/benchmark.ts"
+  },
+  "dependencies": {
+    "@fontsource-variable/fredoka": "^5.2.5",
+    "@fontsource-variable/inter-tight": "^5.3.1",
+    "@fontsource-variable/nunito-sans": "^5.2.5",
+    "@fontsource/kalam": "^5.2.5",
+    "katex": "^0.16.22",
+    "lucide": "^0.544.0",
+    "peerjs": "^1.5.5"
+  },
+  "devDependencies": {
+    "@types/katex": "^0.16.7",
+    "@types/node": "^24.5.0",
+    "tsx": "^4.20.5",
+    "typescript": "~5.9.2",
+    "vite": "^7.1.5",
+    "vitest": "^3.2.4"
+  }
+}

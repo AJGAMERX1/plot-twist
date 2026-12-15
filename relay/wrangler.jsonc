@@ -1,0 +1,16 @@
+{
+  "name": "plot-twist-turn",
+  "main": "worker.ts",
+  "compatibility_date": "2026-04-01",
+  "vars": {
+    // Use your exact page origin. GitHub Pages repository paths are omitted.
+    "ALLOWED_ORIGINS": "https://ajgamerx1.github.io"
+  },
+  "ratelimits": [
+    {
+      "name": "TURN_LIMITER",
+      "namespace_id": "582015",
+      "simple": { "limit": 24, "period": 60 }
+    }
+  ]
+}

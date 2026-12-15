@@ -1,0 +1,123 @@
+#game{height:100dvh;min-height:520px;display:flex;flex-direction:column;align-items:center;gap:9px;padding:14px 0 8px}
+#game button{font-weight:560}
+.gamebar,#hud,.lefttools,.righttools,.side,.clock b,.ffarow,.controlarea,.under,.editrow,.editfoot,.snips,.formula,.formula label,.metrics,.best,.logrow{display:flex;align-items:center;gap:10px}
+.gamebar{width:min(96%,1510px);justify-content:space-between;flex-shrink:0}
+#hud{justify-content:center;width:min(70%,840px)}
+.side,.clock,.ffarow{padding:6px 14px;border:2px solid var(--ink);background:white;box-shadow:0 3px var(--ink);border-radius:17px;min-width:0}
+.side{flex:1;--team:var(--blue);--tint:#e7f5ff}
+.side.s1{flex-direction:row-reverse;text-align:right;--team:var(--red);--tint:#fff0ec}
+.side img{width:48px;height:48px;object-fit:contain}
+.side.current{background:var(--tint);box-shadow:0 3px var(--team);border-color:var(--team)}
+.side.s1 img{transform:scaleX(-1)}
+.side div{flex:1;min-width:0}.side b,.side small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.side b,.side strong,.clock{font:600 1.25rem var(--display)}
+.side strong{font-size:1.65rem;color:var(--team)}
+.side small{font-weight:850;font-size:.8rem;color:#47576c}
+.clock{text-align:center;font-size:.98rem;min-width:130px}
+.clock b{font-size:1.25rem;justify-content:center;gap:5px;font-variant-numeric:tabular-nums}
+.low,.error{color:#c42520}
+.ffarow{display:grid;grid-template-columns:repeat(4,auto);gap:4px 9px}
+.ffarow b{border-left:5px solid;padding-left:6px;font-size:.88rem}
+#status{color:var(--fg);line-height:1.25;font-size:1rem;max-width:96vw;text-align:center;font-weight:840;min-height:22px}
+#status span{padding:1px 12px;background:var(--paper);border-radius:12px}
+.arena{min-height:150px;flex:1;position:relative;width:100%;container-type:size;display:flex;align-items:center;justify-content:center}
+.stage{width:min(96vw,165cqh);aspect-ratio:5/3;position:relative;box-shadow:0 4px var(--ink),0 9px 22px #091b322b;outline:3px solid var(--ink);border-radius:14px;overflow:hidden;background:var(--paper)}
+#field{display:block;width:100%;height:100%;cursor:crosshair;touch-action:none}
+#handoff:not([hidden]){position:absolute;inset:0;background:#101d3970;backdrop-filter:blur(5px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px}
+#handoff b{font:620 1.8rem var(--display);color:white}
+.controlarea{width:min(96vw, max(790px,calc(166dvh - 452px)),1350px);flex-direction:column;gap:7px;margin-top:8px}
+#editor{background:white;border:2.5px solid var(--ink);border-radius:18px;box-shadow:0 3px var(--ink);padding:11px 13px 9px;width:100%;position:relative}
+.formula{border:2px solid #a5bacc;border-radius:12px;background:#f6faff;flex:1;min-width:0;height:54px;padding:0 10px;gap:3px}
+.formula:focus-within{border-color:#0586ee;box-shadow:0 0 0 3px #0788ed1c}
+.formula label{white-space:nowrap;font:italic 700 1.4rem Georgia,serif;flex:1;min-width:0;gap:3px}
+.formula label:first-child:nth-last-child(3){flex:.62}
+.formula label:has(#aux[value]){width:90px}
+#editor .formula input{font:700 1.22rem ui-monospace,monospace;background:none;border:none;outline:none;width:100%;height:46px;padding:0 6px}
+#editor .formula input:disabled{color:#374763;opacity:1}
+#editor #keytoggle,.snips button,.under button{border:none;box-shadow:none;gap:5px;background:transparent;padding:6px 8px;font-size:.93rem;border-radius:8px}
+#editor .snips button{background:#e9f1f8}
+#editor #keytoggle:hover,#editor .snips button:not(:disabled):hover{background:#cde8ff}
+#fire,#direction{height:51px;font-size:1.38rem;padding-inline:34px}
+#direction{padding:6px 11px}
+#fire:disabled{background:#cbd9e6;box-shadow:none;border-color:#8293a4;opacity:.72}
+.editfoot{margin-top:8px;justify-content:space-between;gap:4px}
+.snips{gap:5px}
+#preview{flex:1;overflow:auto;max-height:49px;padding-left:8px;min-height:25px;font-size:.94rem}
+#preview.error{font-size:.88rem}
+#suggest:not(:empty),#keypad:not([hidden]){position:absolute;left:0;bottom:calc(100% + 8px);padding:10px;display:flex;flex-wrap:wrap;gap:8px;background:white;border:2px solid var(--ink);border-radius:14px;max-width:100%;z-index:3}
+#keypad:not([hidden]){display:grid;grid-template-columns:repeat(6,1fr);right:0;left:auto}
+#keypad button,#suggest button{padding:9px 11px}
+.under{width:100%;justify-content:space-between;min-height:28px;color:var(--fg)}
+.under button{padding:2px 8px;font:790 .84rem 'Nunito Sans Variable',sans-serif;white-space:nowrap;max-width:24%;overflow:hidden;min-height:25px;background:var(--paper)}
+.under #feed{flex:1;min-width:0;max-width:52%;overflow:auto;max-height:42px;justify-content:center}
+.under .katex,.best .katex{font-size:1.03em}
+dialog.locked{text-align:center}
+.locked header{justify-content:center;margin:4px 0}
+.locked h2{font-size:2rem}
+.metrics{margin:16px 0;gap:5px}
+.metrics div{flex:1;border-radius:12px;background:#eaf4ff;padding:14px 0}
+.metrics b,.metrics small{display:block}
+.metrics b{font:620 1.45rem var(--display)}
+.earned{color:#0060b0;font-weight:880}
+.best{margin:16px 0;justify-content:center}
+.best button{flex:none}
+.best div,.logrow div{overflow:auto}
+.logrow{padding:13px 0;justify-content:space-between;border-bottom:1px solid #d9e5f1}
+#game:has(#handoff:not([hidden])) #editor{pointer-events:none;opacity:.5}
+@media(max-height:740px),(max-width:960px){
+ #game{gap:6px;padding-top:7px}
+ .gamebar button.icon{height:36px;width:36px;border-radius:11px}
+ .side,.clock,.ffarow{padding:4px 8px;border-radius:13px}
+ .side img{width:39px;height:39px}
+ .side b,.clock b{font-size:1.05rem}.side small,.clock{font-size:.76rem}
+ .clock{min-width:94px}
+ .controlarea{gap:5px;margin-top:6px}
+ #editor{padding:7px 9px}
+ .formula,#fire,#direction{height:44px}
+ .editfoot{margin-top:5px}
+ .under button{font-size:.81rem}
+ .snips button{font-size:.86rem}
+ #status{font-size:.91rem}
+}
+@media(max-width:820px){
+ .side img{display:none}#hud,.gamebar,.lefttools,.righttools,.side{gap:6px}
+ #fire{padding-inline:15px}
+ .snips button{padding:6px 5px} .snips svg{display:none}
+ .ffarow{grid-template-columns:repeat(2,auto)}
+}
+@media(max-width:650px),(max-aspect-ratio:4/5){
+ #game{height:auto;min-height:100dvh;gap:13px;padding:14px 0}
+ .arena{flex:0 0 auto;width:100%;height:58vw}
+ .gamebar{flex-wrap:wrap}.gamebar #hud{order:3;width:100%;margin-top:5px}
+ #status{font-size:.89rem}
+ .side b{font-size:.94rem}
+ .side small{font-size:.69rem}.side strong{font-size:1.12rem}
+ .gamebar .lefttools,.gamebar .righttools{gap:11px}
+ .editrow,.editfoot,.under{gap:6px;flex-wrap:wrap}
+ .editfoot{flex-direction:column;align-items:stretch}
+ .snips{justify-content:center}
+ .snips button{font-size:.84rem}
+ #preview{width:100%;flex:none}
+ #editor .formula input{font-size:1rem}
+ #editor label{font-size:1rem}
+ #fire{font-size:1.04rem;padding-inline:9px}
+ #fire svg{display:none}
+ .formula{padding-inline:4px}
+ .formula:has(#aux){flex-direction:column;height:auto;align-items:stretch}
+ .formula:has(#aux){position:relative;padding-right:36px}
+ .formula:has(#aux) #keytoggle{position:absolute;right:1px;top:28px}
+ .under #feed{order:3;flex:1 0 100%;max-width:100%}
+ .under button{max-width:48%}
+ .clock{max-width:40%}
+ .metrics{display:grid;grid-template-columns:1fr 1fr}
+}
+@media(orientation:landscape) and (max-height:525px){
+ #game{min-height:385px;height:100dvh;gap:4px}
+ .gamebar button.icon{width:29px;height:29px}.side img,.under,.side small{display:none}
+ #hud .clock{display:flex;gap:10px;align-items:center} .side,.clock{padding:2px 9px}
+ .side strong{font-size:1.05rem}
+ #editor{padding:4px 8px}
+ .formula,#direction,#fire{height:35px}.editfoot{margin-top:2px}
+ .snips button{padding:3px 5px}
+ .controlarea{width:97%}
+}
