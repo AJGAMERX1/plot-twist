@@ -11,6 +11,7 @@ import {
   type Match,
 } from '../engine/rules'
 import { parse } from '../engine/parser'
+import { openingSlope } from '../engine/quick'
 import { simulate } from '../engine/simulate'
 import type { Level } from '../engine/levels'
 import { plan } from '../ai/client'
@@ -93,7 +94,9 @@ export class Battle {
         this.field.dir = this.editor.direction
         // Only the local player's editable draft reaches this callback. Fired paths still come from the host.
         this.field.preview =
-          move && (kind === 'training' || kind === 'multi') ? simulate(this.m.board, move) : undefined
+          move && (kind === 'training' || kind === 'multi' || kind === 'quick')
+            ? simulate(this.m.board, move)
+            : undefined
       },
       (move) => {
         this.editor.lock(settings.volley ? 'Locked' : 'Fire')
@@ -200,13 +203,17 @@ export class Battle {
     const n = m.board.soldiers.filter((q) => q.player === p.id && q.id <= actor.id).length
     const name =
       this.kind === 'quick' && !p.bot ? 'Your turn' : p.name + (p.bot ? ' is aiming' : ' · Soldier ' + n)
+    const slope =
+      this.kind === 'quick' && m.round === 1 && m.turn === 0 && editing
+        ? openingSlope(m.board)
+        : undefined
     const status = this.level
       ? this.level.hint
       : s.volley
         ? `Volley · ${this.locked.length} / ${m.active.length} locked in · ${editing ? p.name + ' to aim' : 'Waiting for shots'}`
         : name +
-          (m.turn === 0 && this.kind === 'quick'
-            ? ' · Fire 0 for a straight hit!'
+          (slope !== undefined
+            ? ` · Try ${slope.toFixed(1)}x and adjust the slope to aim the dashed line.`
             : editing
               ? ' · Aim from (0, 0)'
               : '')

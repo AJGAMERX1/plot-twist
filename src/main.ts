@@ -16,7 +16,9 @@ import { Battle, action, type Kind } from './game/battle'
 import { defaults } from './engine/rules'
 import { tutorials, puzzles, daily, training } from './engine/levels'
 import { multiplayer } from './net/lobby'
-import { EMOTES } from './net/room'
+import { BOTS, EMOTES } from './net/room'
+import { quickSeed } from './engine/quick'
+import type { Player } from './engine/types'
 
 const app = document.querySelector('main')!
 const btn = (action: string, label: string, i: string) =>
@@ -109,6 +111,7 @@ function openMultiplayer(code = '') {
 function seed() {
   return Math.random().toString(36).slice(2, 9).toUpperCase()
 }
+let lastQuickBot: string | undefined
 let current = 0
 const today = () => new Date().toISOString().slice(0, 10)
 let dailyDate: string | undefined
@@ -125,20 +128,19 @@ function solo(kind: Exclude<Kind, 'multi'>, i = 0) {
           : kind === 'puzzle'
             ? puzzles[i]
             : undefined
+  const players: Player[] = [
+    { id: 0, name: pr.name, team: 0, bot: null },
+    { id: 1, name: 'Targets', team: 1, bot: null },
+  ]
+  if (!level) {
+    const choices = BOTS.filter((name) => name !== lastQuickBot)
+    lastQuickBot = choices[Math.floor(Math.random() * choices.length)]
+    players[1] = { id: 1, name: lastQuickBot, team: 1, bot: 'Cadet' }
+  }
   const settings = level
     ? { ...defaults, timer: 0, soldiers: 1, rounds: 1, seed: level.seed }
-    : { ...defaults, seed: 'START-' + seed() }
-  battle = new Battle(
-    app,
-    kind,
-    [
-      { id: 0, name: pr.name, team: 0, bot: null },
-      { id: 1, name: level ? 'Targets' : 'Professor Sine', team: 1, bot: level ? null : 'Cadet' },
-    ],
-    settings,
-    ui,
-    level,
-  )
+    : { ...defaults, seed: quickSeed(seed(), players) }
+  battle = new Battle(app, kind, players, settings, ui, level)
 }
 function puzzleList() {
   modal(
@@ -222,11 +224,16 @@ function dispatch(a: string) {
         'Restart this match?',
         '<p>The current score and craters will be cleared.</p><div class="panel-buttons">' +
           action('dismiss', 'Cancel', 'X') +
-          action('rematch', 'Restart', 'RotateCcw', true) +
+          action('restart', 'Restart', 'RotateCcw', battle?.kind !== 'quick') +
+          (battle?.kind === 'quick' ? action('quick', 'New match', 'Dices', true) : '') +
           '</div>',
       )
       break
     case 'rematch':
+      if (battle?.kind === 'quick') solo('quick')
+      else battle?.rematch()
+      break
+    case 'restart':
       battle?.rematch()
       break
     case 'replay':
