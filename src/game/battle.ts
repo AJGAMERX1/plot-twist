@@ -91,7 +91,9 @@ export class Battle {
       el('editor'),
       (move) => {
         this.field.dir = this.editor.direction
-        this.field.preview = move && kind === 'training' ? simulate(this.m.board, move) : undefined
+        // Only the local player's editable draft reaches this callback. Fired paths still come from the host.
+        this.field.preview =
+          move && (kind === 'training' || kind === 'multi') ? simulate(this.m.board, move) : undefined
       },
       (move) => {
         this.editor.lock(settings.volley ? 'Locked' : 'Fire')

@@ -239,6 +239,7 @@ export class Editor {
   }
   lock(label: string) {
     this.disabled = true
+    this.changed()
     this.root.querySelectorAll('button,input').forEach((e) => e.setAttribute('disabled', ''))
     this.fire.querySelector('span')!.textContent = label
     this.root.querySelector('#suggest')!.replaceChildren()

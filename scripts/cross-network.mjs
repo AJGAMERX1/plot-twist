@@ -18,6 +18,7 @@ try {
   await tab.addInitScript(() => {
     let points = []
     window.ink = []
+    window.aimPath = []
     const ctx = CanvasRenderingContext2D.prototype
     for (const key of ['beginPath', 'moveTo', 'lineTo', 'stroke']) {
       const draw = ctx[key]
@@ -25,6 +26,7 @@ try {
         if (this.canvas.id === 'field') {
           if (key === 'beginPath') points = []
           else if (key === 'stroke') {
+            if (this.strokeStyle === '#079cf5' && this.getLineDash().length) window.aimPath = points.slice()
             if (this.lineWidth === 18 && points.length > window.ink.length) window.ink = points.slice()
           } else points.push(args)
         }
@@ -55,19 +57,28 @@ try {
   const result = createHash('sha256')
   for (let i = 0; i < 3; i++) {
     await tab.waitForSelector('#expression')
-    if ((i === 1) === guest) {
+    const myTurn = (i === 1) === guest
+    if (myTurn) {
       await tab.waitForSelector('#fire:enabled')
       await tab.waitForTimeout(500)
       await tab.fill('#expression', shots[i])
+      await tab.waitForFunction((n) => window.aimPath.length === n, counts[i])
       await tab.click('#fire')
     }
     await tab.waitForSelector('#overlay.locked[open]')
     assert.match(await tab.innerText('#feed'), /HIT/)
     const path = await tab.evaluate(() => window.ink)
     assert.equal(path.length, counts[i])
+    const aim = await tab.evaluate(() => window.aimPath)
+    // The shooter's private preview should match the host path to subpixel precision.
+    const pixels = (ps) => ps.map((pair) => pair.map((n) => Math.round(n * 1000)))
+    assert.deepEqual(pixels(aim), myTurn ? pixels(path) : [])
     result.update(JSON.stringify(path))
     console.log('Round', i + 1, path.length, 'points', await tab.innerText('#overlay h2'))
-    await tab.evaluate(() => (window.ink = []))
+    await tab.evaluate(() => {
+      window.ink = []
+      window.aimPath = []
+    })
     if (i < 2) {
       if (!guest) {
         await tab.waitForTimeout(1100)
