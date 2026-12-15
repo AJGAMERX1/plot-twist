@@ -97,7 +97,9 @@ node scripts/check-rtc.mjs
 
 To force relay-only mode in the browser check, set the `TURN_WORKER_URL` environment variable to the Worker endpoint and allow `http://127.0.0.1:5376` in the Worker for that test.
 
-For a separate cross-network check, host on Wi-Fi and join from a cellular connection. Finish a round, compare the hit feed and craters, then disconnect the guest and watch the bot take a turn. Rejoin in the same tab and compare the board and score. Finally, leave as host and check the guest’s message.
+For a repeatable **two-network test**, keep Playwright installed and run `node scripts/cross-network.mjs`. This opens a temporary two-seat room on the published Pages site. Within three minutes, open **Actions → Check cross-network play → Run workflow** in your repository and enter the printed test room code. A GitHub-hosted Chromium guest will join, ready up, fire in round two, and check the 2–1 result. Compare its printed SHA-256 with the one on your computer. These digest all points the two canvases drew during the three shots. Run this only with a fresh test room. For a fork, set `PAGES_URL` to your Pages URL when launching the local host.
+
+For a manual cross-network check, host on Wi-Fi and join from a cellular connection. Finish a round, compare the hit feed and craters, then disconnect the guest and watch the bot take a turn. Rejoin in the same tab and compare the board and score. Finally, leave as host and check the guest’s message.
 
 ## Deploy to GitHub Pages
 

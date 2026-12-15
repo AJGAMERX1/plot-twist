@@ -1,0 +1,30 @@
+name: Check cross-network play
+on:
+  workflow_dispatch:
+    inputs:
+      room:
+        description: Code from your local cross-network test host
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  guest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: Prepare the guest browser
+        run: |
+          npm install --no-save --no-audit --no-fund playwright@1.66.0
+          npx playwright install chromium --only-shell
+      - name: Play the three rounds
+        env:
+          ROOM: ${{ inputs.room }}
+          PAGES_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
+        run: node scripts/cross-network.mjs
