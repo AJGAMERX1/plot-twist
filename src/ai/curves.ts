@@ -11,14 +11,22 @@ export interface Aim {
   rate: number
   center: number
   end: number
-  steps?: {lift:number; center:number}[]
+  steps?: { lift: number; center: number }[]
 }
 
 export function target(shooter: Soldier, mark: Soldier, ffa: boolean): Aim {
   const direction = (ffa ? shooter.x > mark.x : shooter.team === 1) ? -1 : 1
   const dx = Math.max(0.35, (mark.x - shooter.x) * direction)
-  return { direction, dx, dy: mark.y - shooter.y, shape: 'line',
-    lift: 0, rate: 1, center: dx / 3, end: dx * 2 / 3 }
+  return {
+    direction,
+    dx,
+    dy: mark.y - shooter.y,
+    shape: 'line',
+    lift: 0,
+    rate: 1,
+    center: dx / 3,
+    end: (dx * 2) / 3,
+  }
 }
 
 const clamp = (x: number, limit: number) => Math.min(limit, Math.max(-limit, x))
@@ -42,41 +50,48 @@ export function formula(a: Aim, mode: Mode, jitter = 0): string {
   let initial = 0
   let rise = a.dy + jitter
   if (shape === 'arc') {
-    const k = round(-4 * lift / (dx * dx), 6)
+    const k = round((-4 * lift) / (dx * dx), 6)
     rise -= k * dx * dx
-    parts.push([term(k, x+'^2', 6), term(2*k, x, 6), term(2*k, '', 6)][order])
+    parts.push([term(k, x + '^2', 6), term(2 * k, x, 6), term(2 * k, '', 6)][order])
   } else if (shape === 'wave') {
-    const w = round(Math.PI * rate / dx, 5)
+    const w = round((Math.PI * rate) / dx, 5)
     const freq = term(w, x, 5)
     rise -= lift * Math.sin(w * dx)
     initial = w * lift
-    parts.push([term(lift, 'sin('+freq+')'), term(w*lift, 'cos('+freq+')', 5),
-      term(-w*w*lift, 'sin('+freq+')', 6)][order])
+    parts.push(
+      [
+        term(lift, 'sin(' + freq + ')'),
+        term(w * lift, 'cos(' + freq + ')', 5),
+        term(-w * w * lift, 'sin(' + freq + ')', 6),
+      ][order],
+    )
   } else if (shape === 'step' || shape === 'bridge' || shape === 'route') {
     function step(height: number, at: number) {
       if (!height) return
       const c = round(at, 2)
-      const f = (t: number) => 1/(1 + Math.exp(-rate*(t-c)))
+      const f = (t: number) => 1 / (1 + Math.exp(-rate * (t - c)))
       rise -= height * (f(dx) - f(0))
       initial += height * rate * f(0) * (1 - f(0))
-      const shift = '('+x+'-'+c+')'
+      const shift = '(' + x + '-' + c + ')'
       // tanh keeps both derivatives compact enough for a two-step bridge.
-      const u = 'tanh('+term(rate/2,shift)+')'
-      parts.push([
-        height+'/(1+e^('+term(-rate,shift)+'))',
-        term(height*rate/4, '(1-'+u+'^2)'),
-        term(-height*rate*rate/4, '(1-'+u+'^2)'+u)
-      ][order])
+      const u = 'tanh(' + term(rate / 2, shift) + ')'
+      parts.push(
+        [
+          height + '/(1+e^(' + term(-rate, shift) + '))',
+          term((height * rate) / 4, '(1-' + u + '^2)'),
+          term((-height * rate * rate) / 4, '(1-' + u + '^2)' + u),
+        ][order],
+      )
     }
     if (a.steps) {
-      for (const s of a.steps) step(s.lift,s.center)
+      for (const s of a.steps) step(s.lift, s.center)
     } else step(lift, a.center)
     if (shape === 'bridge') step(-lift, a.end)
   }
-  const slope = round(clamp(rise/dx, 55))
+  const slope = round(clamp(rise / dx, 55))
   if (order === 2) {
-    const angle = round(clamp(180*Math.atan(slope+initial)/Math.PI, 89), 3)
-    return angle+';'+sum(parts)
+    const angle = round(clamp((180 * Math.atan(slope + initial)) / Math.PI, 89), 3)
+    return angle + ';' + sum(parts)
   }
   return (mode === 'parametric' ? 't;' : '') + sum([term(slope, order ? '' : x), ...parts])
 }

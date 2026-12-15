@@ -1,7 +1,7 @@
 import { FUNCTIONS } from '../engine/parser'
 
 /** Only static copy and names from the parser's own allowlist enter this HTML. */
-export function guide():string {
+export function guide(): string {
   return `
     <p>Your soldier is <strong>(0, 0)</strong>. Positive x points forward, even when you face left. Positive y points up. Enter just the expression after the equals sign.</p>
     <h3>Aim a line</h3>
@@ -18,7 +18,7 @@ export function guide():string {
     </details>
     <details><summary>Operators and functions</summary>
       <p>Use <code>+ - * / ^ ( )</code>, <code>pi</code> and <code>e</code>. Trig uses radians. Both <code>ln</code> and <code>log</code> use base e.</p>
-      <p>${FUNCTIONS.map(name=>`<code>${name}</code>`).join(' ')}</p>
+      <p>${FUNCTIONS.map((name) => `<code>${name}</code>`).join(' ')}</p>
       <p>Put arguments in parentheses. Use two arguments for <code>min</code>, <code>max</code> and <code>pow</code>, as in <code>min(x,4)</code>.</p>
     </details>
     <p>Press <kbd>↑</kbd> and <kbd>↓</kbd> for this soldier’s history. Press <kbd>Enter</kbd> to fire.</p>

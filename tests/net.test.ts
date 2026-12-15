@@ -1,5 +1,13 @@
 import { afterEach, describe, it, expect, vi } from 'vitest'
-import { createMatch, defaults, directionFor, getSoldier, legalTurn, resolveTurn, type Match } from '../src/engine/rules'
+import {
+  createMatch,
+  defaults,
+  directionFor,
+  getSoldier,
+  legalTurn,
+  resolveTurn,
+  type Match,
+} from '../src/engine/rules'
 import { simulate } from '../src/engine/simulate'
 import type { Move, Shot } from '../src/engine/types'
 import { defaultSlots, EMOTES, openGuest, openHost } from '../src/net/room'
@@ -11,25 +19,30 @@ function loopback() {
   const keys = new Map()
   const backup = new Map()
   vi.stubGlobal('localStorage', {
-    setItem: (k: string, v: string) => backup.set(k,v),
+    setItem: (k: string, v: string) => backup.set(k, v),
     getItem: (k: string) => backup.get(k),
   })
   vi.stubGlobal('sessionStorage', {
-    setItem: (k: string, v: string) => keys.set(k,v),
+    setItem: (k: string, v: string) => keys.set(k, v),
     getItem: (k: string) => keys.get(k),
   })
   let listen: (peer: Link) => void
   const guests: Link[] = []
-  const transport: Transport = opts => {
+  const transport: Transport = (opts) => {
     if (opts.host) {
       listen = opts.connect
       opts.ready()
-      return { close: () => guests.forEach(g => g.close()) }
+      return { close: () => guests.forEach((g) => g.close()) }
     }
     let closed = false
     const to = (other: () => Link): Link => ({
-      onText: () => {}, onClose: () => {},
-      send(text: string) { queueMicrotask(() => { if (!closed) other().onText(text) }) },
+      onText: () => {},
+      onClose: () => {},
+      send(text: string) {
+        queueMicrotask(() => {
+          if (!closed) other().onText(text)
+        })
+      },
       close() {
         if (closed) return
         closed = true
@@ -48,11 +61,12 @@ function loopback() {
 }
 
 afterEach(() => vi.unstubAllGlobals())
-const flush = () => new Promise<void>(resolve => setTimeout(resolve, 0))
+const flush = () => new Promise<void>((resolve) => setTimeout(resolve, 0))
 
 describe('ordered transport', () => {
   it('splits long volleys across RTC frames without breaking UTF-8', () => {
-    const packet = 'a'.repeat(11999) + '🤯' + JSON.stringify(Array(20_000).fill({x: 1.25555555, y: -1}))
+    const packet =
+      'a'.repeat(11999) + '🤯' + JSON.stringify(Array(20_000).fill({ x: 1.25555555, y: -1 }))
     const link = { onText: vi.fn(), close: vi.fn(), onClose: vi.fn(), send: vi.fn() }
     const send = receiver(false, link)
     frames(packet).forEach(send)
@@ -66,7 +80,7 @@ describe('ordered transport', () => {
     const send = receiver(true, link)
     send(frames('x'.repeat(50000))[0])
     send('object')
-    send(new Uint8Array([1,255,255]).buffer)
+    send(new Uint8Array([1, 255, 255]).buffer)
     expect(link.close).toHaveBeenCalledTimes(3)
     expect(link.onText).not.toHaveBeenCalled()
   })
@@ -77,7 +91,7 @@ describe('rooms', () => {
     const close = vi.fn()
     const offline: Transport = () => ({ close })
     const controller = new AbortController()
-    const pending = openGuest('ABC123', {signal:controller.signal}, undefined, offline)
+    const pending = openGuest('ABC123', { signal: controller.signal }, undefined, offline)
     controller.abort()
     await expect(pending).rejects.toThrow('cancelled')
     expect(close).toHaveBeenCalledTimes(1)
@@ -87,11 +101,15 @@ describe('rooms', () => {
       vi.advanceTimersByTime(18001)
       await expect(stalled).rejects.toThrow('Could not reach')
       expect(close).toHaveBeenCalledTimes(2)
-    } finally { vi.useRealTimers() }
+    } finally {
+      vi.useRealTimers()
+    }
   })
   it('uses host settings, readiness, slot identity and preset emotes', async () => {
     const { transport, guests } = loopback()
-    const emote = vi.fn(), move = vi.fn(), end = vi.fn()
+    const emote = vi.fn(),
+      move = vi.fn(),
+      end = vi.fn()
     const host = await openHost(defaults, { emote, move }, undefined, transport)
     expect(host.code).toMatch(/^[A-Z0-9]{6}$/)
     expect(host.invite).toContain('?room=' + host.code)
@@ -106,7 +124,11 @@ describe('rooms', () => {
     host.configure({ ...defaults, ffa: true }, slots)
     await flush()
     expect(guest.players).toEqual(host.players)
-    expect(host.players.map(p => [p.team,p.bot])).toEqual([[0,null],[1,null],[2,'Veteran']])
+    expect(host.players.map((p) => [p.team, p.bot])).toEqual([
+      [0, null],
+      [1, null],
+      [2, 'Veteran'],
+    ])
     guest.ready(true)
     guest.emote('free text')
     guest.emote(EMOTES[0])
@@ -115,15 +137,21 @@ describe('rooms', () => {
     expect(host.start()).toBe(true)
     await flush()
     const m: Move = { soldierId: 1, expression: 'x', direction: 1, mode: 'function' }
-    for (const bad of [{...m, player:0}, {...m, expression:'x'.repeat(201)}, {...m,mode:'first'}, {...m,direction:0}, null]) {
+    for (const bad of [
+      { ...m, player: 0 },
+      { ...m, expression: 'x'.repeat(201) },
+      { ...m, mode: 'first' },
+      { ...m, direction: 0 },
+      null,
+    ]) {
       guests[0].send(JSON.stringify(bad))
     }
     guests[0].send('invalid')
     guest.submit(m)
     await flush()
-    expect(move).toHaveBeenCalledExactlyOnceWith(1,m)
+    expect(move).toHaveBeenCalledExactlyOnceWith(1, m)
     host.submit(m)
-    expect(move).toHaveBeenLastCalledWith(0,m)
+    expect(move).toHaveBeenLastCalledWith(0, m)
     host.back()
     await flush()
     expect(guest.lobby.playing).toBe(false)
@@ -134,17 +162,17 @@ describe('rooms', () => {
   })
   it('reserves a disconnected seat for a bot and restores its snapshot only to the same session', async () => {
     const { transport, keys, backup } = loopback()
-    const host = await openHost<{turn:number}>(defaults, {}, undefined, transport)
+    const host = await openHost<{ turn: number }>(defaults, {}, undefined, transport)
     const guest = await openGuest(host.code, {}, undefined, transport)
     const [key, token] = [...keys.entries()][0]
     guest.ready(true)
     await flush()
     host.start()
-    const data = {turn: 12}
+    const data = { turn: 12 }
     host.publish(data)
     data.turn++
     guest.close()
-    expect(host.players[1]).toMatchObject({id:1, disconnected:true, bot:'Cadet'})
+    expect(host.players[1]).toMatchObject({ id: 1, disconnected: true, bot: 'Cadet' })
     keys.clear()
     backup.clear()
     await expect(openGuest(host.code, {}, undefined, transport)).rejects.toThrow('No open seats')
@@ -153,8 +181,8 @@ describe('rooms', () => {
     const again = await openGuest(host.code, { state }, undefined, transport)
     await flush()
     expect(again.me).toBe(1)
-    expect(state).toHaveBeenCalledExactlyOnceWith({turn: 12}, true)
-    expect(host.players[1]).toMatchObject({id: 1, disconnected:false, bot:null})
+    expect(state).toHaveBeenCalledExactlyOnceWith({ turn: 12 }, true)
+    expect(host.players[1]).toMatchObject({ id: 1, disconnected: false, bot: null })
     expect(keys.get(key)).not.toBe(token)
     host.close()
   })
@@ -162,10 +190,10 @@ describe('rooms', () => {
     const { transport, keys } = loopback()
     const host = await openHost(defaults, {}, undefined, transport)
     const slots = defaultSlots()
-    slots.forEach(slot => slot.kind = 'human')
-    host.configure({ ...defaults, ffa: true, volley: true },slots)
+    slots.forEach((slot) => (slot.kind = 'human'))
+    host.configure({ ...defaults, ffa: true, volley: true }, slots)
     const guests = []
-    for (let i=1; i<8; i++) {
+    for (let i = 1; i < 8; i++) {
       keys.clear()
       const guest = await openGuest(host.code, {}, undefined, transport)
       guests.push(guest)
@@ -181,31 +209,41 @@ describe('rooms', () => {
     keys.clear()
     const restored = await openGuest(host.code, {}, undefined, transport)
     expect(restored.me).toBe(7)
-    expect(restored.players.every(p => !p.bot)).toBe(true)
+    expect(restored.players.every((p) => !p.bot)).toBe(true)
     host.close()
   })
   it('finishes a host-simulated round with identical sampled paths and deaths', async () => {
     const { transport } = loopback()
-    type Packet = { match: Match, shots: Shot[] }
+    type Packet = { match: Match; shots: Shot[] }
     const state = vi.fn()
-    const host = await openHost<Packet>({ ...defaults, soldiers:1, rounds:1 }, {
-      move(id, move) {
-        if (!legalTurn(match, id, move)) return
-        const shots = [simulate(match.board, move)]
-        match = resolveTurn(match, shots)
-        host.publish({ match, shots })
-      }
-    }, undefined, transport)
+    const host = await openHost<Packet>(
+      { ...defaults, soldiers: 1, rounds: 1 },
+      {
+        move(id, move) {
+          if (!legalTurn(match, id, move)) return
+          const shots = [simulate(match.board, move)]
+          match = resolveTurn(match, shots)
+          host.publish({ match, shots })
+        },
+      },
+      undefined,
+      transport,
+    )
     const guest = await openGuest<Packet>(host.code, { state }, undefined, transport)
     guest.ready(true)
     await flush()
     host.start()
     let match = createMatch(host.players, host.lobby.settings)
     match.board.obstacles = []
-    match.board.soldiers.forEach(s => s.y = 0)
+    match.board.soldiers.forEach((s) => (s.y = 0))
     host.publish({ match, shots: [] })
     const shooter = getSoldier(match, match.active[0])
-    const line: Move = { soldierId:shooter.id, expression:'0', direction:directionFor(shooter), mode:'function' }
+    const line: Move = {
+      soldierId: shooter.id,
+      expression: '0',
+      direction: directionFor(shooter),
+      mode: 'function',
+    }
     await flush()
     guest.submit(line) // wrong owner
     await flush()
@@ -214,7 +252,7 @@ describe('rooms', () => {
     host.submit(line)
     await flush()
     expect(match.winner).toBe(0)
-    expect(state).toHaveBeenLastCalledWith({match, shots:[expected]}, false)
+    expect(state).toHaveBeenLastCalledWith({ match, shots: [expected] }, false)
     host.close()
   })
 })

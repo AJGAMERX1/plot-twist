@@ -4,9 +4,9 @@ Plot a curve, punch through the terrain and catch two opponents with one shot. P
 
 ## First shot
 
-Choose **Quick Match**. Look for an enemy at your height with a clear lane. Type `0` and press **Enter**. To aim higher or lower, hover over a target and divide its height by its forward distance. A target at (12, 3) calls for `0.25x`. At (12, −3), use `-0.25x`.
+Choose **Quick Match** to face Professor Sine at Cadet difficulty. For a different difficulty or shot mode, open **Multiplayer → Pass & play** and change a seat to AI. Look for an enemy at your height with a clear lane. Type `0` and press **Enter**. To aim higher or lower, hover over a target and divide its height by its forward distance. A target at (12, 3) calls for `0.25x`. At (12, −3), use `-0.25x`.
 
-Your firing soldier is always (0, 0). Positive x points forward, including when you face left. Positive y points up. Enter only the right side of the equation. The up and down arrows recall that soldier’s shots. Use Training to see the whole trajectory before firing.
+Your firing soldier is always (0, 0). Positive x points forward, including when you face left. Positive y points up. Enter only the right side of the equation. The up and down arrows recall that soldier’s shots. Use Training to see the whole trajectory before firing. Open **Coordinates** for a keyboard-accessible list of targets, and use the keyboard icon beside the expression to show the math keypad. The four themes and text size are available in Settings. Music starts at zero volume.
 
 | Shot | Expression to try | Result |
 | --- | --- | --- |
@@ -30,6 +30,10 @@ Use radians in trig functions and degrees for the second-order launch angle. In 
 Shots pass through soldiers. Friendly fire includes teammates and excludes the shooter. A wall impact removes a disk of radius 2.25. Aim through the new hole on a later turn. The board spans x = −25 through 25 and y = −15 through 15.
 
 **Map seeds** reproduce the initial layout when the roster, soldier count, team mode and pickup setting match. Copy the seed from the lobby and paste it into another lobby. Later rounds append the round number to the base seed. Seeds beginning with `START-` reserve an open horizontal lane in a two-player team match with two soldiers each.
+
+**Daily Challenge** uses the UTC calendar date. The share text contains the result and a link back to that same date’s board. Puzzle and tutorial targets never take a turn. The three tutorials prefill the example so you can fire immediately or edit it. A failed one-shot puzzle can be retried without going through the menu.
+
+**Design choices**. Blue soldiers wear a circle and red soldiers a diamond. In bigger rooms the number identifies the player. In a duel it identifies the soldier. FFA starts each soldier facing the center. In local Volley, use the same countdown to lock one shot per human with the pass screen between turns. A live timer continues while you check the guide or settings.
 
 ### Party rules
 
@@ -97,7 +101,7 @@ For a separate cross-network check, host on Wi-Fi and join from a cellular conne
 
 ## Deploy to GitHub Pages
 
-The project’s target URL is [ajgamerx1.github.io/plot-twist](https://ajgamerx1.github.io/plot-twist/). The [Publish Plot Twist workflow](.github/workflows/pages.yml) installs locked dependencies on Node.js 24, runs tests, builds the site and publishes only `dist/`.
+Play at [ajgamerx1.github.io/plot-twist](https://ajgamerx1.github.io/plot-twist/). The [Publish Plot Twist workflow](.github/workflows/pages.yml) installs locked dependencies on Node.js 24, runs tests, builds the site and publishes only `dist/`.
 
 1. Keep `package.json`, `package-lock.json` and `.github/workflows/pages.yml` at their existing paths relative to the repository root. On a fork, [enable the workflow](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/disable-and-enable-workflows) if GitHub has disabled it.
 2. Under **Settings → Pages → Build and deployment**, [select GitHub Actions as the source](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site).

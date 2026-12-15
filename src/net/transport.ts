@@ -6,7 +6,10 @@ export interface Link {
   onClose: () => void
 }
 
-export interface Turn { workerUrl: string; relayOnly?: boolean }
+export interface Turn {
+  workerUrl: string
+  relayOnly?: boolean
+}
 
 export type Transport = (options: {
   host: boolean
@@ -35,7 +38,8 @@ export function frames(text: string): ArrayBuffer[] {
 export function receiver(host: boolean, link: Link) {
   const decoder = new TextDecoder('utf-8', { fatal: true })
   const limit = host ? 2048 : 24 * 1024 * 1024
-  let packet = '', bytes = 0
+  let packet = '',
+    bytes = 0
   return (raw: unknown) => {
     if (!(raw instanceof ArrayBuffer) || raw.byteLength < 2 || raw.byteLength > MTU + 1) {
       return link.close()

@@ -1,13 +1,13 @@
 import '@fontsource-variable/inter-tight'
 
-export function logo(){
- return `<span class="logotype">Plot<svg aria-hidden="true" viewBox="0 0 76 72" fill="none">
+export function logo() {
+  return `<span class="logotype">Plot<svg aria-hidden="true" viewBox="0 0 76 72" fill="none">
  <path d="M7 6V64H70" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
  <path d="M9 49Q20 15 39 18T68 47" stroke="var(--word2,#0876de)" stroke-width="8" stroke-linecap="round"/>
  <circle cx="36" cy="18" r="9" fill="#ffcc20" stroke="currentColor" stroke-width="4"/></svg><br>Twist</span>`
 }
-export function scenery(){
- return `<div class="scenery" aria-hidden="true">
+export function scenery() {
+  return `<div class="scenery" aria-hidden="true">
  <svg class="sketches" viewBox="0 0 1440 900" preserveAspectRatio="none">
  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
  <g stroke="var(--pencil)" stroke-width="3" opacity=".65">
@@ -30,8 +30,12 @@ export function scenery(){
  </svg>
  <span class="eq eq1">y = −x² + c</span><span class="eq eq2">sin(x)</span>
  <span class="eq eq3">f(x) = mx + b</span><span class="eq eq4">π</span>
- ${['blue','red'].map(t=>`<div class="island ${t}">
+ ${['blue', 'red']
+   .map(
+     (t) => `<div class="island ${t}">
  <img class="rock" alt="" src="./rock-${t}.png"><div class="ground"></div>
- <img class="hero" fetchpriority="high" alt="" src="./${t}.png"></div>`).join('')}
+ <img class="hero" fetchpriority="high" alt="" src="./${t}.png"></div>`,
+   )
+   .join('')}
  </div>`
 }

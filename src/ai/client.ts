@@ -20,10 +20,14 @@ function offline() {
 
 export function plan(...args: Args): Promise<Move> {
   const [board, soldierId, mode] = args
-  const direction = board.soldiers.find(s => s.id === soldierId)?.team === 1 ? -1 : 1
-  const fallback: Move = { soldierId, mode, direction,
-    expression: mode === 'parametric' ? 't;0' : mode === 'second' ? '0;0' : '0' }
-  return new Promise<Move>(resolve => {
+  const direction = board.soldiers.find((s) => s.id === soldierId)?.team === 1 ? -1 : 1
+  const fallback: Move = {
+    soldierId,
+    mode,
+    direction,
+    expression: mode === 'parametric' ? 't;0' : mode === 'second' ? '0;0' : '0',
+  }
+  return new Promise<Move>((resolve) => {
     const id = ++serial
     inFlight.set(id, { resolve, fallback })
     try {
